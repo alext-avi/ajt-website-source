@@ -37,3 +37,29 @@ test('runtime builds remove preview environment files and reject credentials in 
       !error.message.includes(key),
   );
 });
+
+test('runtime artifact checks reject bundled project entries and unknown store formats', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ajt-runtime-content-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const file = path.join(root, '_astro_data-layer-content_fixture.mjs');
+  const writeStore = (data) =>
+    fs.writeFile(
+      file,
+      `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`,
+    );
+  await writeStore([['Map', 1, 2], 'projects', ['Map']]);
+  await assertRuntimeArtifacts(root);
+  await writeStore([
+    ['Map', 1, 2],
+    'projects',
+    ['Map', 3, 4],
+    'example',
+    { body: 'A synthetic project body' },
+  ]);
+  await assert.rejects(assertRuntimeArtifacts(root), /Bundled content found/);
+  await fs.writeFile(file, 'export default new Map();');
+  await assert.rejects(
+    assertRuntimeArtifacts(root),
+    /Unrecognized runtime content store/,
+  );
+});

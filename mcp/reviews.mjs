@@ -5,6 +5,7 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
 import { parseFragment } from 'parse5';
+import { embedVideoLinks } from '../src/lib/embedded-video.mjs';
 import { sqlText, validateEntry } from '../scripts/lib/d1-content.mjs';
 import { materializeMedia } from './media.mjs';
 import { publishedMediaStatements } from '../scripts/lib/published-media.mjs';
@@ -67,7 +68,7 @@ export async function renderPost(body) {
     if (node.content) check(node.content);
   }
   check(parseFragment(result.code));
-  return result.code;
+  return embedVideoLinks(result.code);
 }
 
 export async function postMedia(post) {

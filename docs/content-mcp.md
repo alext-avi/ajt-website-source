@@ -115,6 +115,13 @@ refresh its tool list.
 
 ## Media
 
+Embed an uploaded MP4 in a project body with a standalone Markdown link titled
+`"Video"`: `[Video description](/media/<sha256>.mp4 "Video")`. The description
+becomes the accessible player label and visible caption. This renders a native
+player in the website, publishing desk, and MCP App without scripts or external
+iframes. Ordinary links stay links. Use the original publication period and source
+credit alongside archival footage; identify silent footage explicitly.
+
 Link each screenshot to its original asset URL and use the title `"App screenshot"`
 for a plain image without device chrome. Phone framing is optional. Use `"iPhone XS Max frame"` for the 2018 notched
 XS Max design with rounded display glass and side controls. Its CSS follows
