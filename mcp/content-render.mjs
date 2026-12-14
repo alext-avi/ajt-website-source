@@ -1,5 +1,6 @@
 import { Marked } from 'marked';
 import { parseFragment } from 'parse5';
+import { embedVideoLinks } from '../src/lib/embedded-video.mjs';
 
 const allowed = new Set(
   'p br hr a img h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code em strong del s table thead tbody tr th td caption sup sub details summary div span dl dt dd'.split(
@@ -66,7 +67,7 @@ export function renderMarkdown(body) {
     for (const child of node.childNodes || []) check(child);
   }
   check(parseFragment(html));
-  return { html, headings };
+  return { html: embedVideoLinks(html), headings };
 }
 export async function postMedia(post) {
   const urls = ['image', 'videoPoster', 'video', 'slides']

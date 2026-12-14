@@ -4,12 +4,14 @@ import Icon from './Icon.astro';
 import ProjectVisual from './ProjectVisual.astro';
 import ContactBand from './ContactBand.astro';
 import PostRow from './PostRow.astro';
+import { embedVideoLinks } from '../lib/embedded-video.mjs';
 interface Props {
   project: Pick<CollectionEntry<'projects'>, 'id' | 'data'>;
   related?: CollectionEntry<'posts'>[];
   preview?: boolean;
 }
 const { project, related = [], preview = false } = Astro.props;
+const body = embedVideoLinks(await Astro.slots.render('default'));
 ---
 
 <header class="shell detail-head">
@@ -30,9 +32,7 @@ const { project, related = [], preview = false } = Astro.props;
         production.
       </p>
     )}
-    <article class="prose">
-      <slot />
-    </article>
+    <article class="prose" set:html={body} />
     {project.data.outcomes.length > 0 && (
       <section class="project-outcomes mt-9 pt-7">
         <p class="eyebrow mb-4">Selected outcomes</p>
