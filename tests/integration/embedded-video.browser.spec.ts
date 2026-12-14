@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import fs from 'node:fs/promises';
 import { renderMarkdown } from '../../mcp/content-render.mjs';
 import { renderPost } from '../../mcp/reviews.mjs';
+import { privateMediaResponse } from '../../mcp/media-bytes.mjs';
 
 let server: Server;
 let origin: string;
@@ -23,11 +24,18 @@ test.beforeAll(async () => {
     <article class="prose">${body}</article></html>`;
   server = createServer((request, response) => {
     if (request.url === asset) {
-      response.writeHead(200, {
-        'Content-Type': 'video/mp4',
-        'Content-Length': video.length,
-      });
-      response.end(video);
+      const result = privateMediaResponse(
+        video,
+        'video/mp4',
+        new Request(origin + asset, {
+          method: request.method,
+          headers: request.headers.range
+            ? { Range: request.headers.range }
+            : {},
+        }),
+      );
+      response.writeHead(result.status, Object.fromEntries(result.headers));
+      result.arrayBuffer().then((bytes) => response.end(Buffer.from(bytes)));
       return;
     }
     response.writeHead(200, {
