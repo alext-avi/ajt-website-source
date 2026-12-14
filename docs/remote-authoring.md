@@ -22,6 +22,11 @@ OAuth grants are independent authoring sessions. Revoking the GitHub login app i
 
 `published_content` is separate from working copies, LinkedIn captures and revision history. Migration 0004 backfills **only already-approved** content. The public runtime selects from that table; listings, home features, detail routes, tags, RSS and sitemaps use the same approved source. HTML/XML are initially uncached so the next request sees a committed Post. Future-dated posts remain hidden until their publication date.
 
+Runtime builds register content schemas with an empty generated content store.
+They never bundle project bodies or other entries from the legacy file/snapshot
+loaders. Those loaders remain available for explicit local/static builds; the
+deployed server requires D1 and does not fall back to a bundled content copy.
+
 The public Worker receives a read-only B2 delivery key. The authoring Worker receives a separate bucket/prefix-scoped B2 read/write key. No key is sent to the App/model. Public `/media/` checks current approved references before reading the edge cache or B2. Guessing a draft's URL does not expose it. Native MP4 follows the post body.
 
 Browser uploads use bounded 256 KiB tool chunks, with a maximum of two active uploads and 25 MiB per file. Temporary chunks live in D1 for at most ten minutes and are removed after completion or on subsequent upload cleanup. Complete objects live in B2. Existing storage/request reservations remain enforced. These are application limits, not a provider spending cap. Remote servers cannot read a Mac filesystem path: use the App file picker for large local files; the remote `upload_media` tool accepts a small base64 payload.

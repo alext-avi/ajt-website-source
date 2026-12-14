@@ -5,6 +5,16 @@ import { glob, type Loader } from 'astro/loaders';
 export function contentLoader(
   collection: 'posts' | 'projects' | 'talks',
 ): Loader {
+  // The server reads approved D1 rows per request. Keep schema types available
+  // without embedding legacy snapshot bodies in its generated content store.
+  if (process.env.AJT_RUNTIME === '1') {
+    return {
+      name: `runtime-d1-${collection}`,
+      async load({ store }) {
+        store.clear();
+      },
+    };
+  }
   if (
     process.env.CONTENT_SOURCE === 'files' ||
     (import.meta.env.DEV &&
